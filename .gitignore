@@ -1,0 +1,36 @@
+# Секреты и локальные данные
+pass.txt
+S3.txt
+php.txt
+public_html..txt
+root{.txt
+(() = {.txt
+SET NAMES utf8mb4;.txt
+site/config/config.php
+*.log
+
+# Загруженные пользователями файлы (оригиналы, превью, временные)
+site/public_html/uploads/photos/thumbs/*
+site/public_html/uploads/photos/medium/*
+site/public_html/uploads/photos/original/*
+site/public_html/uploads/incoming/*
+!site/public_html/uploads/**/.gitkeep
+!site/public_html/uploads/photos/original/.htaccess
+
+# Рабочие материалы и артефакты вне сайта
+_scan/
+АРХИВ — Личный семейный фотоархив.html
+АРХИВ — Личный семейный фотоархив_files/
+preview/
+foto2026tlf/
+Fotosort/
+tree/
+Снимок экрана *.png
+*.ged
+Архитектура Фотоархивариус.md
+Промпт сайт «Фотоархивариус».md
+
+# Служебное
+.DS_Store
+Thumbs.db
+desktop.ini

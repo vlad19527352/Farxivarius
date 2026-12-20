@@ -1,0 +1,399 @@
+:root {
+  --bg: #fafafa;
+  --text: #222;
+  --muted: #888;
+  --line: #e5e5e5;
+  --dark: #111;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body.admin {
+  font-family: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-weight: 300;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+}
+
+a {
+  color: inherit;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 18px 32px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-logo {
+  font-size: 15px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.admin-nav {
+  display: flex;
+  gap: 24px;
+  font-size: 14px;
+}
+
+.admin-nav a {
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.admin-nav a:hover {
+  color: var(--dark);
+}
+
+.admin-main {
+  width: min(1200px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 32px 0 80px;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 28px;
+  margin-bottom: 28px;
+}
+
+.panel h1 {
+  font-weight: 400;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  margin-bottom: 20px;
+}
+
+.panel .count {
+  color: var(--muted);
+  font-size: 14px;
+  margin-left: 8px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.flash {
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+.flash-success {
+  border-color: #b9d7b9;
+  background: #f3faf3;
+}
+
+.flash-error {
+  border-color: #e0b9b9;
+  background: #fdf5f5;
+}
+
+.upload-form .form-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.upload-form label,
+.edit-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  min-width: 180px;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="password"],
+select,
+textarea {
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  outline: none;
+  min-width: 180px;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+  width: 100%;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="password"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--muted);
+}
+
+input[type="file"] {
+  font: inherit;
+  font-size: 14px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 24px;
+  background: var(--dark);
+  color: #fff;
+  border: 1px solid var(--dark);
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background: #fff;
+  color: var(--dark);
+}
+
+.btn-secondary {
+  background: #fff;
+  color: var(--dark);
+}
+
+.btn-secondary:hover {
+  background: var(--dark);
+  color: #fff;
+}
+
+.btn-danger {
+  background: #fff;
+  color: #a33;
+  border-color: #a33;
+}
+
+.btn-danger:hover {
+  background: #a33;
+  color: #fff;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.photo-card {
+  border: 1px solid var(--line);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.photo-card.is-hero {
+  border-color: var(--dark);
+}
+
+.photo-thumb {
+  aspect-ratio: 1 / 1;
+  background: #eee;
+  overflow: hidden;
+}
+
+.photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-body {
+  padding: 12px 14px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.photo-body strong {
+  font-weight: 400;
+  font-size: 15px;
+}
+
+.photo-body span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.photo-actions {
+  padding: 8px 14px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.photo-actions a {
+  text-decoration: underline;
+}
+
+.inline-form {
+  display: inline;
+}
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--dark);
+  color: #fff;
+}
+
+.mt {
+  margin-top: 20px;
+}
+
+.edit-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 32px;
+  align-items: start;
+}
+
+.edit-preview img {
+  max-width: 100%;
+  display: block;
+  border: 1px solid var(--line);
+}
+
+.edit-preview p {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.edit-preview a {
+  text-decoration: underline;
+}
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.edit-form .btn {
+  align-self: flex-start;
+}
+
+.settings-form {
+  max-width: 720px;
+}
+
+.settings-form label {
+  min-width: 0;
+}
+
+.login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.login-box {
+  width: min(380px, 100%);
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 32px;
+}
+
+.login-box h1 {
+  font-weight: 300;
+  font-size: 24px;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+
+.login-box p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+
+.login-box form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login-box label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.login-box input {
+  min-width: 0;
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  .admin-header {
+    padding: 14px 18px;
+  }
+
+  .admin-main {
+    width: calc(100% - 28px);
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  .edit-layout {
+    grid-template-columns: 1fr;
+  }
+}
