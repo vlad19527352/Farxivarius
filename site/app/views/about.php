@@ -7,9 +7,9 @@ $about = require __DIR__ . '/about-content.php';
 
 /**
  * Слоты фотографий для разделов страницы.
- * null — подставить случайный чёрно-белый эскиз из архива.
+ * null — подставить случайное фото из архива.
  * Чтобы закрепить конкретное фото, укажите ID фото из БД: 'parents' => 123,
- * либо имя файла эскиза: 'parents' => 'abc.jpg'.
+ * либо имя файла (medium или thumb): 'parents' => 'abc.webp'.
  */
 $aboutPhotoSlots = [
     'parents'     => null,
@@ -22,43 +22,49 @@ $aboutPhotoSlots = [
     'feron'       => null,
 ];
 
-$thumbsById = [];
+// Для страницы «Обо мне» фото показываются крупно, поэтому берём medium-версию
+// (1920 px), а не 400-пиксельный эскиз — иначе картинка выглядит мыльной.
+$photosById = [];
 $pool = [];
 try {
     $rows = Db::fetchAll(
-        "SELECT id, thumb FROM photos WHERE status = 'ready' AND thumb <> '' ORDER BY id"
+        "SELECT id, thumb, medium FROM photos WHERE status = 'ready' AND (medium <> '' OR thumb <> '') ORDER BY id"
     );
     foreach ($rows as $row) {
-        $thumbsById[(int)$row['id']] = (string)$row['thumb'];
-        $pool[] = (string)$row['thumb'];
+        $file = $row['medium'] !== '' ? (string)$row['medium'] : (string)$row['thumb'];
+        $dir = $row['medium'] !== '' ? 'medium' : 'thumbs';
+        $photosById[(int)$row['id']] = ['dir' => $dir, 'file' => $file];
+        $pool[] = ['dir' => $dir, 'file' => $file];
     }
 } catch (Throwable $e) {
     error_log('about.php: ' . $e->getMessage());
 }
 shuffle($pool);
 $poolIndex = 0;
-$usedThumbs = [];
+$usedPhotos = [];
 
-$pickThumb = static function ($slot) use (&$pool, &$poolIndex, &$usedThumbs, $thumbsById): ?string {
+$pickPhoto = static function ($slot) use (&$pool, &$poolIndex, &$usedPhotos, $photosById): ?array {
     if (is_int($slot) && $slot > 0) {
-        return $thumbsById[$slot] ?? null;
+        return $photosById[$slot] ?? null;
     }
     if (is_string($slot) && $slot !== '') {
-        return basename($slot);
+        $file = basename($slot);
+        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        $dir = $ext === 'webp' ? 'medium' : 'thumbs';
+        return ['dir' => $dir, 'file' => $file];
     }
     if (!$pool) {
         return null;
     }
-    // Сначала берём разные эскизы; если фото в архиве меньше, чем разделов,
+    // Сначала берём разные фото; если фото в архиве меньше, чем разделов,
     // после исчерпания пула начинаем заново — заглушки не остаются пустыми.
-    $attempts = 0;
     $total = count($pool);
-    while ($attempts < $total) {
+    for ($i = 0; $i < $total; $i++) {
         $candidate = $pool[$poolIndex % $total];
         $poolIndex++;
-        $attempts++;
-        if (!isset($usedThumbs[$candidate])) {
-            $usedThumbs[$candidate] = true;
+        $key = $candidate['dir'] . '/' . $candidate['file'];
+        if (!isset($usedPhotos[$key])) {
+            $usedPhotos[$key] = true;
             return $candidate;
         }
     }
@@ -78,7 +84,7 @@ $pickThumb = static function ($slot) use (&$pool, &$poolIndex, &$usedThumbs, $th
   <section class="about-story">
     <div class="container">
       <?php foreach ($about['sections'] as $i => $sec): ?>
-        <?php $thumb = $pickThumb($aboutPhotoSlots[$sec['id']] ?? null); ?>
+        <?php $photo = $pickPhoto($aboutPhotoSlots[$sec['id']] ?? null); ?>
         <article class="about-row<?= $i % 2 === 1 ? ' about-row--reverse' : '' ?>">
           <div class="about-text">
             <h2><?= e($sec['title']) ?></h2>
@@ -87,8 +93,8 @@ $pickThumb = static function ($slot) use (&$pool, &$poolIndex, &$usedThumbs, $th
             <?php endforeach; ?>
           </div>
           <figure class="about-photo">
-            <?php if ($thumb !== null): ?>
-              <img src="/uploads/photos/thumbs/<?= e($thumb) ?>" alt="<?= e($sec['title']) ?>" loading="lazy" decoding="async" width="400" height="400">
+            <?php if ($photo !== null): ?>
+              <img src="/uploads/photos/<?= e($photo['dir']) ?>/<?= e($photo['file']) ?>" alt="<?= e($sec['title']) ?>" loading="lazy" decoding="async" width="1920" height="1920">
             <?php else: ?>
               <div class="about-photo-empty" aria-hidden="true"></div>
             <?php endif; ?>
