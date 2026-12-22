@@ -46,14 +46,25 @@ $pickThumb = static function ($slot) use (&$pool, &$poolIndex, &$usedThumbs, $th
     if (is_string($slot) && $slot !== '') {
         return basename($slot);
     }
-    while ($poolIndex < count($pool)) {
-        $candidate = $pool[$poolIndex++];
+    if (!$pool) {
+        return null;
+    }
+    // Сначала берём разные эскизы; если фото в архиве меньше, чем разделов,
+    // после исчерпания пула начинаем заново — заглушки не остаются пустыми.
+    $attempts = 0;
+    $total = count($pool);
+    while ($attempts < $total) {
+        $candidate = $pool[$poolIndex % $total];
+        $poolIndex++;
+        $attempts++;
         if (!isset($usedThumbs[$candidate])) {
             $usedThumbs[$candidate] = true;
             return $candidate;
         }
     }
-    return null;
+    $candidate = $pool[$poolIndex % $total];
+    $poolIndex++;
+    return $candidate;
 };
 ?>
 <main class="about">
