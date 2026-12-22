@@ -135,6 +135,8 @@ require APP_ROOT . '/app/views/header.php';
       <p>Возможно, ссылка устарела. Вернитесь на <a href="/">главную</a>.</p>
     </div>
   </main>
+<?php elseif ($route === 'about'): ?>
+  <?php require APP_ROOT . '/app/views/pages/about.php'; ?>
 <?php else: ?>
   <main class="stub">
     <div class="container">

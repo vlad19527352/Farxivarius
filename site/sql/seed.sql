@@ -14,7 +14,7 @@ INSERT IGNORE INTO settings (setting_key, setting_value) VALUES
   ('site_title',      'Фотоархивариус'),
   ('site_logo',       'АРХИВ'),
   ('hero_title',      'Мой фотоархив'),
-  ('hero_subtitle',   'Семья, дети и внуки, путешествия и друзья. Снимаю всё вокруг себя уже больше пятидесяти лет.'),
+  ('hero_subtitle',   'Семья, дети, путешествия и друзья. Снимаю всё вокруг себя уже больше шестидесяти лет.'),
   ('hero_photo_id',   ''),
   ('hero_position',   'center center'),
   ('guest_code_hash', ''),

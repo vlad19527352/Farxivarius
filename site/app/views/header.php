@@ -4,6 +4,7 @@
 /** @var string $route */
 /** @var string $pageTitle */
 $isHome = ($route === 'home');
+$isDark = ($route === 'about');
 ?>
 <!doctype html>
 <html lang="ru">
@@ -19,7 +20,7 @@ $isHome = ($route === 'home');
   <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body class="page-<?= e($route) ?><?= $isHome ? ' is-home' : '' ?>">
-<header class="site-header<?= $isHome ? '' : ' is-solid' ?>" id="siteHeader">
+<header class="site-header<?= $isHome ? '' : ($isDark ? ' is-dark' : ' is-solid') ?>" id="siteHeader">
   <a class="logo" href="/"><?= e($logo) ?></a>
   <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="nav">Меню</button>
   <nav class="nav" id="nav" aria-label="Основное меню">
