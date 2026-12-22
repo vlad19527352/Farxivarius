@@ -386,7 +386,7 @@ img {
   order: 2;
 }
 
-.about-row--reverse .about-photo {
+.about-row--reverse .about-photos {
   order: 1;
 }
 
@@ -408,8 +408,19 @@ img {
   margin-top: 18px;
 }
 
+/* Сетка фотографий в блоке раздела: 4 на десктопе (2×2), 1 на телефоне */
+.about-photos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.about-photos--single {
+  grid-template-columns: 1fr;
+}
+
 .about-photo {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   background: #383838;
 }
@@ -536,8 +547,17 @@ img {
   }
 
   .about-row--reverse .about-text,
-  .about-row--reverse .about-photo {
+  .about-row--reverse .about-photos {
     order: 0;
+  }
+
+  /* На телефоне — одно фото на раздел */
+  .about-photos {
+    grid-template-columns: 1fr;
+  }
+
+  .about-photos .about-photo:not(:first-child) {
+    display: none;
   }
 
   .site-footer {

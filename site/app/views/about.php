@@ -7,9 +7,11 @@ $about = require __DIR__ . '/about-content.php';
 
 /**
  * Слоты фотографий для разделов страницы.
- * null — подставить случайное фото из архива.
- * Чтобы закрепить конкретное фото, укажите ID фото из БД: 'parents' => 123,
- * либо имя файла (medium или thumb): 'parents' => 'abc.webp'.
+ * null — подставить случайные фото из архива (по 4 на раздел).
+ * Чтобы закрепить конкретные фото, укажите:
+ *   'parents' => [12, 15, 18, 21]   — ID фото из БД
+ *   'parents' => ['a.webp', 'b.webp'] — имена файлов
+ *   'parents' => 12                 — одно фото на весь раздел
  */
 $aboutPhotoSlots = [
     'parents'     => null,
@@ -41,36 +43,44 @@ try {
 }
 shuffle($pool);
 $poolIndex = 0;
-$usedPhotos = [];
 
-$pickPhoto = static function ($slot) use (&$pool, &$poolIndex, &$usedPhotos, $photosById): ?array {
-    if (is_int($slot) && $slot > 0) {
-        return $photosById[$slot] ?? null;
+$resolvePhoto = static function ($item) use ($photosById): ?array {
+    if (is_int($item) && $item > 0) {
+        return $photosById[$item] ?? null;
     }
-    if (is_string($slot) && $slot !== '') {
-        $file = basename($slot);
+    if (is_string($item) && $item !== '') {
+        $file = basename($item);
         $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
         $dir = $ext === 'webp' ? 'medium' : 'thumbs';
         return ['dir' => $dir, 'file' => $file];
     }
-    if (!$pool) {
-        return null;
-    }
-    // Сначала берём разные фото; если фото в архиве меньше, чем разделов,
-    // после исчерпания пула начинаем заново — заглушки не остаются пустыми.
-    $total = count($pool);
-    for ($i = 0; $i < $total; $i++) {
-        $candidate = $pool[$poolIndex % $total];
-        $poolIndex++;
-        $key = $candidate['dir'] . '/' . $candidate['file'];
-        if (!isset($usedPhotos[$key])) {
-            $usedPhotos[$key] = true;
-            return $candidate;
+    return null;
+};
+
+$pickPhotos = static function ($slot, int $count = 4) use (&$pool, &$poolIndex, $resolvePhoto): array {
+    if ($slot !== null) {
+        $items = is_array($slot) ? $slot : [$slot];
+        $out = [];
+        foreach ($items as $item) {
+            $photo = $resolvePhoto($item);
+            if ($photo !== null) {
+                $out[] = $photo;
+            }
         }
+        return $out;
     }
-    $candidate = $pool[$poolIndex % $total];
-    $poolIndex++;
-    return $candidate;
+    if (!$pool) {
+        return [];
+    }
+    // Берём следующие фото из перемешанного пула; если фото в архиве меньше,
+    // чем нужно, пул повторяется — пустых мест не остаётся.
+    $total = count($pool);
+    $out = [];
+    for ($i = 0; $i < $count; $i++) {
+        $out[] = $pool[$poolIndex % $total];
+        $poolIndex++;
+    }
+    return $out;
 };
 ?>
 <main class="about">
@@ -84,7 +94,7 @@ $pickPhoto = static function ($slot) use (&$pool, &$poolIndex, &$usedPhotos, $ph
   <section class="about-story">
     <div class="container">
       <?php foreach ($about['sections'] as $i => $sec): ?>
-        <?php $photo = $pickPhoto($aboutPhotoSlots[$sec['id']] ?? null); ?>
+        <?php $photos = $pickPhotos($aboutPhotoSlots[$sec['id']] ?? null); ?>
         <article class="about-row<?= $i % 2 === 1 ? ' about-row--reverse' : '' ?>">
           <div class="about-text">
             <h2><?= e($sec['title']) ?></h2>
@@ -92,11 +102,15 @@ $pickPhoto = static function ($slot) use (&$pool, &$poolIndex, &$usedPhotos, $ph
               <p><?= e($paragraph) ?></p>
             <?php endforeach; ?>
           </div>
-          <figure class="about-photo">
-            <?php if ($photo !== null): ?>
-              <img src="/uploads/photos/<?= e($photo['dir']) ?>/<?= e($photo['file']) ?>" alt="<?= e($sec['title']) ?>" loading="lazy" decoding="async" width="1920" height="1920">
+          <figure class="about-photos<?= count($photos) === 1 ? ' about-photos--single' : '' ?>">
+            <?php if ($photos): ?>
+              <?php foreach ($photos as $photo): ?>
+                <div class="about-photo">
+                  <img src="/uploads/photos/<?= e($photo['dir']) ?>/<?= e($photo['file']) ?>" alt="<?= e($sec['title']) ?>" loading="lazy" decoding="async" width="1920" height="1920">
+                </div>
+              <?php endforeach; ?>
             <?php else: ?>
-              <div class="about-photo-empty" aria-hidden="true"></div>
+              <div class="about-photo about-photo-empty" aria-hidden="true"></div>
             <?php endif; ?>
           </figure>
         </article>
