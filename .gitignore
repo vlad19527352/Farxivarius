@@ -43,3 +43,7 @@ desktop.ini
 # Личные тексты и черновики
 Тексты/
 site/моё.txt
+
+# Артефакты сборки для заливки на хостинг
+_upload_pack/
+upload_fotoarhivarius.zip

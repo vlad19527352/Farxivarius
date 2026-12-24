@@ -153,6 +153,23 @@ function note_payload(array $row): array
 }
 
 /**
+ * Фото для JSON и шаблонов: ссылки на превью и среднюю версию, размеры и год.
+ */
+function photo_payload(array $row): array
+{
+    return [
+        'id'       => (int)($row['id'] ?? 0),
+        'title'    => (string)($row['title'] ?? ''),
+        'thumb'    => '/uploads/photos/thumbs/' . (string)($row['thumb'] ?? ''),
+        'medium'   => '/uploads/photos/medium/' . (string)($row['medium'] ?? ''),
+        'width'    => (int)($row['width'] ?? 0),
+        'height'   => (int)($row['height'] ?? 0),
+        'year'     => (int)($row['year'] ?? 0),
+        'taken_at' => $row['taken_at'] ?? null,
+    ];
+}
+
+/**
  * Документ для JSON и шаблонов: ссылки на файл и превью, размер и дата.
  */
 function doc_payload(array $row): array

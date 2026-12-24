@@ -139,6 +139,8 @@ require APP_ROOT . '/app/views/header.php';
   <?php require APP_ROOT . '/app/views/about.php'; ?>
 <?php elseif ($route === 'notes' || $route === 'docs'): ?>
   <?php require APP_ROOT . '/app/views/notes.php'; ?>
+<?php elseif (in_array($route, ['family', 'kids', 'travel', 'friends'], true)): ?>
+  <?php require APP_ROOT . '/app/views/section.php'; ?>
 <?php else: ?>
   <main class="stub">
     <div class="container">

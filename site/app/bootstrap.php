@@ -40,6 +40,7 @@ require __DIR__ . '/Db.php';
 require __DIR__ . '/Auth.php';
 require __DIR__ . '/Csrf.php';
 require __DIR__ . '/ImageProcessor.php';
+require __DIR__ . '/PhotoUploader.php';
 require __DIR__ . '/Documents.php';
 require __DIR__ . '/Storage/S3Client.php';
 

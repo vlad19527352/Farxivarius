@@ -54,36 +54,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'delete') {
-        $paths = [
-            UPLOAD_ROOT . '/photos/thumbs/' . basename((string)$photo['thumb']),
-            UPLOAD_ROOT . '/photos/medium/' . basename((string)$photo['medium']),
-            UPLOAD_ROOT . '/photos/original/' . basename((string)$photo['original']),
-        ];
-        foreach ($paths as $path) {
-            if ($path !== '' && is_file($path)) {
-                @unlink($path);
-            }
+        $res = PhotoUploader::delete($id);
+        if (empty($res['ok'])) {
+            flash('error', (string)($res['error'] ?? 'Не удалось удалить фото.'));
+        } else {
+            $warning = (string)($res['warning'] ?? '');
+            flash('success', 'Фото удалено.' . ($warning !== '' ? ' (' . $warning . ')' : ''));
         }
-
-        // Оригинал в S3 — удаляем объект из бакета
-        $s3Warning = '';
-        if (($photo['storage'] ?? '') === 's3' && !empty($photo['s3_key'])) {
-            try {
-                $s3 = new S3Client($GLOBALS['config']['storage']['s3'] ?? []);
-                $s3->deleteObject((string)$photo['s3_key']);
-            } catch (Throwable $e) {
-                error_log('S3 delete: ' . $e->getMessage());
-                $s3Warning = ' (оригинал в S3 удалить не удалось: ' . $e->getMessage() . ')';
-            }
-        }
-
-        Db::exec('DELETE FROM photos WHERE id = ?', [$id]);
-
-        if ((int)(setting('hero_photo_id') ?? 0) === $id) {
-            setting_set('hero_photo_id', '');
-        }
-
-        flash('success', 'Фото удалено.' . $s3Warning);
         redirect('/admin/');
     }
 

@@ -86,18 +86,7 @@ try {
                 array_pop($rows);
             }
 
-            $items = array_map(static function (array $r): array {
-                return [
-                    'id'       => (int)$r['id'],
-                    'title'    => $r['title'],
-                    'thumb'    => '/uploads/photos/thumbs/' . $r['thumb'],
-                    'medium'   => '/uploads/photos/medium/' . $r['medium'],
-                    'width'    => (int)$r['width'],
-                    'height'   => (int)$r['height'],
-                    'year'     => (int)$r['year'],
-                    'taken_at' => $r['taken_at'],
-                ];
-            }, $rows);
+            $items = array_map('photo_payload', $rows);
 
             $nextAfter = ($hasMore && $items) ? $items[count($items) - 1]['id'] : null;
 
@@ -105,6 +94,63 @@ try {
                 'items'      => $items,
                 'has_more'   => $hasMore,
                 'next_after' => $nextAfter,
+            ]]);
+            break;
+
+        case 'photo_upload':
+            if (!Auth::check()) {
+                json_out(['ok' => false, 'error' => ['code' => 'forbidden', 'message' => 'Загружать фото может только администратор']], 403);
+            }
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                json_out(['ok' => false, 'error' => ['code' => 'bad_request', 'message' => 'Нужен POST']], 405);
+            }
+            if (!Csrf::check()) {
+                json_out(['ok' => false, 'error' => ['code' => 'csrf', 'message' => 'Обновите страницу и попробуйте ещё раз']], 403);
+            }
+
+            $slug = (string)($_POST['section'] ?? '');
+            $sec = Db::fetch('SELECT id FROM sections WHERE slug = ?', [$slug]);
+            if (!$sec) {
+                json_out(['ok' => false, 'error' => ['code' => 'bad_request', 'message' => 'Неизвестный раздел']], 400);
+            }
+
+            $files = $_FILES['photos'] ?? null;
+            if (!$files || !is_array($files['name'])) {
+                json_out(['ok' => false, 'error' => ['code' => 'no_files', 'message' => 'Файлы не выбраны']], 400);
+            }
+
+            $year = (int)($_POST['year'] ?? 0);
+            $title = trim((string)($_POST['title'] ?? ''));
+            $cfg = $GLOBALS['config']['uploads'] ?? [];
+
+            $added = [];
+            $errors = [];
+            $warnings = [];
+
+            $count = count($files['name']);
+            for ($i = 0; $i < $count; $i++) {
+                $name = (string)$files['name'][$i];
+                $res = PhotoUploader::store([
+                    'name'     => $name,
+                    'tmp_name' => (string)$files['tmp_name'][$i],
+                    'size'     => (int)$files['size'][$i],
+                    'error'    => (int)$files['error'][$i],
+                ], (int)$sec['id'], $year, $title, $cfg);
+
+                if (!empty($res['ok'])) {
+                    $added[] = photo_payload($res['photo'] ?? []);
+                    foreach (($res['warnings'] ?? []) as $w) {
+                        $warnings[] = $name . ': ' . $w;
+                    }
+                } else {
+                    $errors[] = $name . ': ' . ($res['error'] ?? 'ошибка загрузки');
+                }
+            }
+
+            json_out(['ok' => true, 'data' => [
+                'added'    => $added,
+                'errors'   => $errors,
+                'warnings' => $warnings,
             ]]);
             break;
 

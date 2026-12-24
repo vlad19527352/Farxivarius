@@ -11,6 +11,12 @@ Auth::require();
 $adminTitle = 'Фото';
 
 $sections = Db::fetchAll('SELECT id, title FROM sections ORDER BY sort, id');
+$preselectSlug = (string)($_GET['section'] ?? '');
+$preselectId = 0;
+if ($preselectSlug !== '') {
+    $preselect = Db::fetch('SELECT id FROM sections WHERE slug = ?', [$preselectSlug]);
+    $preselectId = $preselect ? (int)$preselect['id'] : 0;
+}
 $photos = Db::fetchAll(
     "SELECT p.*, s.title AS section_title
      FROM photos p
@@ -41,7 +47,7 @@ require __DIR__ . '/_top.php';
         <label>Раздел
           <select name="section_id">
             <?php foreach ($sections as $s): ?>
-              <option value="<?= (int)$s['id'] ?>"><?= e($s['title']) ?></option>
+              <option value="<?= (int)$s['id'] ?>"<?= (int)$s['id'] === $preselectId ? ' selected' : '' ?>><?= e($s['title']) ?></option>
             <?php endforeach; ?>
           </select>
         </label>
@@ -69,10 +75,33 @@ require __DIR__ . '/_top.php';
   <?php if (!$photos): ?>
     <p class="hint">Пока нет фотографий. Загрузите первую.</p>
   <?php else: ?>
+    <form method="post" action="/admin/bulk.php" class="bulk-bar" id="bulkForm">
+      <?= Csrf::field() ?>
+      <label>Действие
+        <select name="action" id="bulkAction">
+          <option value="move">Переместить в раздел</option>
+          <option value="delete">Удалить</option>
+        </select>
+      </label>
+      <label id="bulkSectionWrap">Раздел
+        <select name="section_id">
+          <?php foreach ($sections as $s): ?>
+            <option value="<?= (int)$s['id'] ?>"><?= e($s['title']) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+      <button type="submit" class="btn" id="bulkSubmit">Применить</button>
+      <label class="bulk-all">
+        <input type="checkbox" id="bulkAll"> Выбрать все
+      </label>
+      <span class="hint bulk-count" id="bulkCount">Выбрано: 0</span>
+    </form>
+
     <div class="photo-grid">
       <?php foreach ($photos as $p): ?>
         <article class="photo-card<?= (int)$p['id'] === $heroId ? ' is-hero' : '' ?>">
           <div class="photo-thumb">
+            <input type="checkbox" name="ids[]" value="<?= (int)$p['id'] ?>" form="bulkForm" class="photo-check" aria-label="Выбрать фото #<?= (int)$p['id'] ?>">
             <?php if (!empty($p['thumb'])): ?>
               <img src="/uploads/photos/thumbs/<?= e($p['thumb']) ?>" alt="" loading="lazy">
             <?php endif; ?>
@@ -97,6 +126,71 @@ require __DIR__ . '/_top.php';
         </article>
       <?php endforeach; ?>
     </div>
+
+    <script>
+    (function () {
+      var form = document.getElementById('bulkForm');
+      if (!form) {
+        return;
+      }
+      var action = document.getElementById('bulkAction');
+      var sectionWrap = document.getElementById('bulkSectionWrap');
+      var all = document.getElementById('bulkAll');
+      var count = document.getElementById('bulkCount');
+      var checks = function () {
+        return Array.prototype.slice.call(document.querySelectorAll('.photo-check'));
+      };
+
+      function refresh() {
+        var total = checks().filter(function (c) { return c.checked; }).length;
+        if (count) {
+          count.textContent = 'Выбрано: ' + total;
+        }
+        if (all) {
+          var list = checks();
+          all.checked = list.length > 0 && total === list.length;
+        }
+      }
+
+      function refreshAction() {
+        if (sectionWrap && action) {
+          sectionWrap.style.display = action.value === 'move' ? '' : 'none';
+        }
+      }
+
+      if (all) {
+        all.addEventListener('change', function () {
+          checks().forEach(function (c) { c.checked = all.checked; });
+          refresh();
+        });
+      }
+
+      document.querySelectorAll('.photo-check').forEach(function (c) {
+        c.addEventListener('change', refresh);
+      });
+
+      if (action) {
+        action.addEventListener('change', refreshAction);
+      }
+
+      form.addEventListener('submit', function (event) {
+        var selected = checks().filter(function (c) { return c.checked; }).length;
+        if (!selected) {
+          event.preventDefault();
+          alert('Отметьте фото для действия.');
+          return;
+        }
+        if (action && action.value === 'delete') {
+          if (!confirm('Удалить выбранные фото (' + selected + ')? Оригиналы тоже будут удалены.')) {
+            event.preventDefault();
+          }
+        }
+      });
+
+      refresh();
+      refreshAction();
+    })();
+    </script>
   <?php endif; ?>
 </section>
 

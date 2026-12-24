@@ -17,7 +17,7 @@ $isDark = in_array($route, ['about', 'notes', 'docs'], true);
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/style.css?v=<?= e((string)@filemtime(PUBLIC_ROOT . '/assets/css/style.css')) ?>">
 </head>
 <body class="page-<?= e($route) ?><?= $isHome ? ' is-home' : '' ?>">
 <header class="site-header<?= $isHome ? '' : ($isDark ? ' is-dark' : ' is-solid') ?>" id="siteHeader">
