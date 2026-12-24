@@ -4,7 +4,7 @@
 /** @var string $route */
 /** @var string $pageTitle */
 $isHome = ($route === 'home');
-$isDark = ($route === 'about');
+$isDark = in_array($route, ['about', 'notes', 'docs'], true);
 ?>
 <!doctype html>
 <html lang="ru">

@@ -108,6 +108,188 @@ try {
             ]]);
             break;
 
+        /* ---------- Записки ---------- */
+
+        case 'notes_list':
+            $rows = Db::fetchAll('SELECT id, body, note_date, created_at FROM notes ORDER BY id DESC LIMIT 30');
+            json_out(['ok' => true, 'data' => ['items' => array_map('note_payload', $rows)]]);
+            break;
+
+        case 'note_add':
+            if (!Auth::check()) {
+                json_out(['ok' => false, 'error' => ['code' => 'forbidden', 'message' => 'Записки может добавлять только администратор']], 403);
+            }
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                json_out(['ok' => false, 'error' => ['code' => 'bad_request', 'message' => 'Нужен POST']], 405);
+            }
+            if (!Csrf::check()) {
+                json_out(['ok' => false, 'error' => ['code' => 'csrf', 'message' => 'Обновите страницу и попробуйте ещё раз']], 403);
+            }
+
+            $body = trim((string)($_POST['body'] ?? ''));
+            $body = trim((string)preg_replace('/\s+/u', ' ', $body));
+            if ($body === '') {
+                json_out(['ok' => false, 'error' => ['code' => 'empty', 'message' => 'Пустая записка']], 400);
+            }
+            if (mb_strlen($body) > 500) {
+                json_out(['ok' => false, 'error' => ['code' => 'too_long', 'message' => 'Слишком длинная записка (до 500 знаков)']], 400);
+            }
+
+            Db::exec(
+                'INSERT INTO notes (title, body, note_date) VALUES (?, ?, CURDATE())',
+                [mb_substr($body, 0, 80), $body]
+            );
+            $row = Db::fetch('SELECT id, body, note_date, created_at FROM notes WHERE id = ?', [Db::lastId()]);
+            json_out(['ok' => true, 'data' => ['note' => note_payload($row ?? [])]]);
+            break;
+
+        case 'note_delete':
+            if (!Auth::check()) {
+                json_out(['ok' => false, 'error' => ['code' => 'forbidden', 'message' => 'Доступно только администратору']], 403);
+            }
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                json_out(['ok' => false, 'error' => ['code' => 'bad_request', 'message' => 'Нужен POST']], 405);
+            }
+            if (!Csrf::check()) {
+                json_out(['ok' => false, 'error' => ['code' => 'csrf', 'message' => 'Обновите страницу и попробуйте ещё раз']], 403);
+            }
+            $id = (int)($_POST['id'] ?? 0);
+            if ($id > 0) {
+                Db::exec('DELETE FROM notes WHERE id = ?', [$id]);
+            }
+            json_out(['ok' => true, 'data' => ['deleted' => $id]]);
+            break;
+
+        /* ---------- Документы ---------- */
+
+        case 'docs_list':
+            $rows = Db::fetchAll('SELECT id, title, year, file, original_name, size, mime, created_at FROM documents ORDER BY year DESC, id DESC');
+            json_out(['ok' => true, 'data' => ['items' => array_map('doc_payload', $rows)]]);
+            break;
+
+        case 'doc_upload':
+            if (!Auth::check()) {
+                json_out(['ok' => false, 'error' => ['code' => 'forbidden', 'message' => 'Загружать документы может только администратор']], 403);
+            }
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                json_out(['ok' => false, 'error' => ['code' => 'bad_request', 'message' => 'Нужен POST']], 405);
+            }
+            if (!Csrf::check()) {
+                json_out(['ok' => false, 'error' => ['code' => 'csrf', 'message' => 'Обновите страницу и попробуйте ещё раз']], 403);
+            }
+
+            $files = $_FILES['documents'] ?? null;
+            if (!$files || !is_array($files['name'])) {
+                json_out(['ok' => false, 'error' => ['code' => 'no_files', 'message' => 'Файлы не выбраны']], 400);
+            }
+
+            $title = trim((string)($_POST['title'] ?? ''));
+            $year = (int)($_POST['year'] ?? 0);
+            if ($year < 1900 || $year > 2100) {
+                $year = (int)date('Y');
+            }
+
+            $count = count($files['name']);
+            $added = [];
+            $errors = [];
+            for ($i = 0; $i < $count; $i++) {
+                $name = (string)$files['name'][$i];
+                $fileTitle = $title;
+                if ($count > 1 && $title !== '') {
+                    $fileTitle = $title . ' ' . ($i + 1);
+                }
+                $res = Documents::store([
+                    'name'      => $name,
+                    'tmp_name'  => (string)$files['tmp_name'][$i],
+                    'size'      => (int)$files['size'][$i],
+                    'error'     => (int)$files['error'][$i],
+                ], $fileTitle, $year);
+
+                if (!empty($res['ok'])) {
+                    $added[] = doc_payload($res['doc'] ?? []);
+                } else {
+                    $errors[] = $name . ': ' . ($res['error'] ?? 'ошибка загрузки');
+                }
+            }
+
+            json_out(['ok' => true, 'data' => ['added' => $added, 'errors' => $errors]]);
+            break;
+
+        case 'doc_delete':
+            if (!Auth::check()) {
+                json_out(['ok' => false, 'error' => ['code' => 'forbidden', 'message' => 'Доступно только администратору']], 403);
+            }
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                json_out(['ok' => false, 'error' => ['code' => 'bad_request', 'message' => 'Нужен POST']], 405);
+            }
+            if (!Csrf::check()) {
+                json_out(['ok' => false, 'error' => ['code' => 'csrf', 'message' => 'Обновите страницу и попробуйте ещё раз']], 403);
+            }
+            $id = (int)($_POST['id'] ?? 0);
+            $deleted = $id > 0 ? Documents::remove($id) : false;
+            if (!$deleted) {
+                json_out(['ok' => false, 'error' => ['code' => 'not_found', 'message' => 'Документ не найден']], 404);
+            }
+            json_out(['ok' => true, 'data' => ['deleted' => $id]]);
+            break;
+
+        case 'doc_rename':
+            if (!Auth::check()) {
+                json_out(['ok' => false, 'error' => ['code' => 'forbidden', 'message' => 'Доступно только администратору']], 403);
+            }
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                json_out(['ok' => false, 'error' => ['code' => 'bad_request', 'message' => 'Нужен POST']], 405);
+            }
+            if (!Csrf::check()) {
+                json_out(['ok' => false, 'error' => ['code' => 'csrf', 'message' => 'Обновите страницу и попробуйте ещё раз']], 403);
+            }
+
+            $id = (int)($_POST['id'] ?? 0);
+            $title = trim((string)preg_replace('/\s+/u', ' ', (string)($_POST['title'] ?? '')));
+            if ($id <= 0) {
+                json_out(['ok' => false, 'error' => ['code' => 'bad_request', 'message' => 'Не указан документ']], 400);
+            }
+            if ($title === '') {
+                json_out(['ok' => false, 'error' => ['code' => 'empty', 'message' => 'Название не может быть пустым']], 400);
+            }
+            if (mb_strlen($title) > 255) {
+                $title = mb_substr($title, 0, 255);
+            }
+
+            $doc = Db::fetch('SELECT id FROM documents WHERE id = ?', [$id]);
+            if (!$doc) {
+                json_out(['ok' => false, 'error' => ['code' => 'not_found', 'message' => 'Документ не найден']], 404);
+            }
+
+            Db::exec('UPDATE documents SET title = ? WHERE id = ?', [$title, $id]);
+            $row = Db::fetch('SELECT id, title, year, file, original_name, size, mime, created_at FROM documents WHERE id = ?', [$id]);
+
+            json_out(['ok' => true, 'data' => ['doc' => doc_payload($row ?? [])]]);
+            break;
+
+        case 'doc_file':
+            $id = (int)($_GET['id'] ?? 0);
+            $doc = Db::fetch('SELECT file, original_name, mime FROM documents WHERE id = ?', [$id]);
+            if (!$doc) {
+                json_out(['ok' => false, 'error' => ['code' => 'not_found', 'message' => 'Документ не найден']], 404);
+            }
+
+            $file = basename((string)$doc['file']);
+            $path = UPLOAD_ROOT . '/docs/' . $file;
+            if ($file === '' || !is_file($path)) {
+                json_out(['ok' => false, 'error' => ['code' => 'not_found', 'message' => 'Файл отсутствует']], 404);
+            }
+
+            $name = (string)$doc['original_name'] !== '' ? (string)$doc['original_name'] : $file;
+            $download = !empty($_GET['download']);
+
+            header('Content-Type: ' . ($doc['mime'] ?: 'application/octet-stream'));
+            header('Content-Length: ' . filesize($path));
+            header('Content-Disposition: ' . ($download ? 'attachment' : 'inline') . '; filename="' . rawurlencode($name) . '"; filename*=UTF-8\'\'' . rawurlencode($name));
+            header('X-Content-Type-Options: nosniff');
+            readfile($path);
+            exit;
+
         case 'original':
             if (!Auth::check()) {
                 json_out(['ok' => false, 'error' => ['code' => 'forbidden', 'message' => 'Доступно только администратору']], 403);

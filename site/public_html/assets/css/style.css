@@ -460,6 +460,462 @@ img {
   color: #fff;
 }
 
+/* ---------- Страница «Записки» (вкладки: Записки и Документы) ---------- */
+
+.page-notes {
+  background: #2b2b2b;
+  color: #e9e9e9;
+}
+
+.page-notes .site-footer {
+  background: #2b2b2b;
+  color: rgba(255, 255, 255, 0.4);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.page-notes .site-footer a:hover {
+  color: #fff;
+}
+
+.notes-hero {
+  padding: 160px 0 0;
+}
+
+.notes-hero h1 {
+  font-weight: 300;
+  font-size: clamp(40px, 6vw, 76px);
+  line-height: 1.05;
+  color: #fff;
+}
+
+.notes-lead {
+  margin-top: 18px;
+  max-width: 560px;
+  font-size: clamp(16px, 1.8vw, 19px);
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.notes-tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 38px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.notes-tab {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 14px 20px;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.notes-tab:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.notes-tab.is-active {
+  color: #fff;
+  border-bottom-color: #c8412f;
+}
+
+.notes-body {
+  padding: 46px 0 110px;
+}
+
+/* Окно записок: стопка листов под красной защёлкой.
+   Новые листы появляются сверху, старые сдвигаются вниз и уходят за край окна. */
+.note-window {
+  position: relative;
+  height: 540px;
+  overflow: hidden;
+  padding: 46px 30px 0;
+  background: #222;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.45);
+}
+
+.note-clip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 136px;
+  height: 30px;
+  background: linear-gradient(180deg, #d94a37 0%, #a82a1d 100%);
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+  z-index: 3;
+}
+
+.note-clip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 10px;
+  border-radius: 6px;
+  background: #1b1b1b;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.note-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.note-card {
+  background: #f5f1e5;
+  color: #2b2b2b;
+  padding: 22px 26px 16px;
+  border-radius: 2px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38);
+  will-change: transform;
+  animation: noteIn 0.5s ease;
+}
+
+@keyframes noteIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.note-text {
+  font-size: 19px;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  color: #2b2b2b;
+}
+
+.note-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8c8474;
+}
+
+.note-del {
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: #b3aa98;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.note-del:hover {
+  color: #c8412f;
+}
+
+.note-empty {
+  padding: 26px 0;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* Маска снизу: уходящие за край окна листы растворяются */
+.note-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  background: linear-gradient(180deg, rgba(34, 34, 34, 0) 0%, #222 85%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.note-form {
+  margin-top: 28px;
+  max-width: 720px;
+}
+
+.note-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.note-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 86px;
+  resize: vertical;
+  padding: 14px 16px;
+  background: #1f1f1f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.note-form textarea:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+.note-form textarea::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.note-form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.note-counter {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.note-counter.is-warn {
+  color: #e0a33a;
+}
+
+.note-counter.is-ok {
+  color: #86c086;
+}
+
+.note-hint {
+  margin-top: 10px;
+  min-height: 20px;
+  font-size: 13px;
+  color: #e0a33a;
+}
+
+.note-hint.is-ok {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.note-hint.is-error {
+  color: #e06060;
+}
+
+.notes-guest {
+  margin-top: 26px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.notes-guest a {
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* Документы */
+
+.doc-form {
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.doc-form-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px 110px auto;
+  gap: 16px;
+  align-items: end;
+}
+
+.doc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.doc-field input[type="text"],
+.doc-field input[type="number"] {
+  width: 100%;
+  padding: 11px 12px;
+  background: #1f1f1f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.doc-field input[type="text"]:focus,
+.doc-field input[type="number"]:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+.doc-field input[type="file"] {
+  max-width: 100%;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.doc-status {
+  margin-top: 12px;
+  min-height: 20px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.doc-status.is-error {
+  color: #e06060;
+}
+
+.doc-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 22px;
+  margin-top: 34px;
+}
+
+.doc-empty {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #262626;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+}
+
+.doc-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #1f1f1f;
+}
+
+.doc-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  opacity: 0.9;
+  transition: filter 0.4s ease, opacity 0.4s ease;
+}
+
+.doc-card:hover .doc-preview img {
+  filter: none;
+  opacity: 1;
+}
+
+.doc-icon {
+  padding: 12px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 3px;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.doc-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.doc-info h3 {
+  font-weight: 400;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  color: #fff;
+  word-break: break-word;
+}
+
+.doc-meta {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.doc-actions a,
+.doc-actions button {
+  padding: 0 0 2px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.doc-actions a:hover,
+.doc-actions button:hover {
+  color: #fff;
+  border-color: #fff;
+}
+
+.doc-actions .doc-del {
+  color: #e08a8a;
+  border-color: rgba(224, 138, 138, 0.4);
+}
+
+.doc-actions .doc-del:hover {
+  color: #ff9d9d;
+  border-color: #ff9d9d;
+}
+
 /* ---------- Подвал ---------- */
 
 .site-footer {
@@ -573,6 +1029,49 @@ img {
 
   .about-photo img {
     height: auto;
+  }
+
+  .notes-hero {
+    padding: 120px 0 0;
+  }
+
+  .notes-tabs {
+    margin-top: 28px;
+  }
+
+  .notes-tab {
+    padding: 12px 14px;
+  }
+
+  .notes-body {
+    padding: 32px 0 70px;
+  }
+
+  .note-window {
+    height: 430px;
+    padding: 44px 16px 0;
+  }
+
+  .note-card {
+    padding: 18px 18px 14px;
+  }
+
+  .note-text {
+    font-size: 17px;
+  }
+
+  .doc-form-fields {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .doc-form .btn {
+    width: 100%;
+  }
+
+  .doc-list {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 
   .site-footer {

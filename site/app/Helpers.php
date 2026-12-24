@@ -107,3 +107,83 @@ function flash_get(): array
     unset($_SESSION['flash']);
     return is_array($items) ? $items : [];
 }
+
+/**
+ * Число слов в тексте (по пробелам).
+ */
+function word_count(string $text): int
+{
+    return (int)preg_match_all('/[^\s]+/u', $text);
+}
+
+/**
+ * Дата по-русски: «12 марта 2026». Принимает YYYY-MM-DD или дату-время.
+ */
+function ru_date(?string $date): string
+{
+    if ($date === null || $date === '') {
+        return '';
+    }
+    $ts = strtotime($date);
+    if (!$ts) {
+        return $date;
+    }
+    $months = [
+        1 => 'января', 2 => 'февраля', 3 => 'марта', 4 => 'апреля',
+        5 => 'мая', 6 => 'июня', 7 => 'июля', 8 => 'августа',
+        9 => 'сентября', 10 => 'октября', 11 => 'ноября', 12 => 'декабря',
+    ];
+    return (int)date('j', $ts) . ' ' . ($months[(int)date('n', $ts)] ?? '') . ' ' . date('Y', $ts);
+}
+
+/**
+ * Записка для JSON и шаблонов: id, текст, дата, число слов.
+ */
+function note_payload(array $row): array
+{
+    $body = (string)($row['body'] ?? '');
+    $date = (string)($row['note_date'] ?? '');
+    return [
+        'id'        => (int)($row['id'] ?? 0),
+        'body'      => $body,
+        'note_date' => $date,
+        'date_text' => ru_date($date),
+        'words'     => word_count($body),
+    ];
+}
+
+/**
+ * Документ для JSON и шаблонов: ссылки на файл и превью, размер и дата.
+ */
+function doc_payload(array $row): array
+{
+    $file = (string)($row['file'] ?? '');
+    $mime = (string)($row['mime'] ?? '');
+    $isImage = Documents::isImageMime($mime);
+
+    $thumbUrl = null;
+    if ($isImage && $file !== '') {
+        $thumbFile = Documents::thumbName($file);
+        if (is_file(Documents::thumbsDir() . '/' . $thumbFile)) {
+            $thumbUrl = '/uploads/docs/thumbs/' . rawurlencode($thumbFile);
+        }
+    }
+
+    $created = (string)($row['created_at'] ?? '');
+    $createdTs = $created !== '' ? strtotime($created) : false;
+    $id = (int)($row['id'] ?? 0);
+
+    return [
+        'id'           => $id,
+        'title'        => (string)($row['title'] ?? ''),
+        'year'         => (int)($row['year'] ?? 0),
+        'size'         => (int)($row['size'] ?? 0),
+        'size_text'    => format_size((int)($row['size'] ?? 0)),
+        'mime'         => $mime,
+        'is_image'     => $isImage,
+        'url'          => '/api.php?action=doc_file&id=' . $id,
+        'download_url' => '/api.php?action=doc_file&id=' . $id . '&download=1',
+        'thumb_url'    => $thumbUrl,
+        'created'      => $createdTs ? date('d.m.Y', $createdTs) : '',
+    ];
+}
