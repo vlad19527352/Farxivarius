@@ -17,6 +17,11 @@ site/public_html/uploads/incoming/*
 !site/public_html/uploads/**/.gitkeep
 !site/public_html/uploads/photos/original/.htaccess
 
+# Фото страницы «Обо мне» (серии по папкам; thumbs можно не хранить)
+site/public_html/images/about/**/*
+!site/public_html/images/about/**/
+!site/public_html/images/about/**/.gitkeep
+
 # Рабочие материалы и артефакты вне сайта
 _scan/
 АРХИВ — Личный семейный фотоархив.html
@@ -34,3 +39,7 @@ tree/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Личные тексты и черновики
+Тексты/
+site/моё.txt
