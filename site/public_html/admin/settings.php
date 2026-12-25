@@ -37,29 +37,39 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::require();
 
-    try {
-        foreach ($fields as $key => $maxLen) {
-            $value = trim((string)($_POST[$key] ?? ''));
-            if ($value === '') {
-                $value = $defaults[$key] ?? '';
-            }
-            if (mb_strlen($value) > $maxLen) {
-                $value = mb_substr($value, 0, $maxLen);
-            }
-            setting_set($key, $value);
-        }
+    $contactEmail = trim((string)($_POST['contact_email'] ?? ''));
+    $contactEmailValid = $contactEmail === ''
+        || (mb_strlen($contactEmail) <= 190 && filter_var($contactEmail, FILTER_VALIDATE_EMAIL) !== false);
 
-        $position = (string)($_POST['hero_position'] ?? '');
-        if (!isset($heroPositions[$position])) {
-            $position = $defaults['hero_position'] ?? 'center center';
-        }
-        setting_set('hero_position', $position);
+    if (!$contactEmailValid) {
+        $error = 'Адрес почты выглядит некорректно — проверьте его.';
+    } else {
+        try {
+            foreach ($fields as $key => $maxLen) {
+                $value = trim((string)($_POST[$key] ?? ''));
+                if ($value === '') {
+                    $value = $defaults[$key] ?? '';
+                }
+                if (mb_strlen($value) > $maxLen) {
+                    $value = mb_substr($value, 0, $maxLen);
+                }
+                setting_set($key, $value);
+            }
 
-        flash('success', 'Настройки сохранены.');
-        redirect('/admin/settings.php');
-    } catch (Throwable $e) {
-        error_log('admin/settings.php: ' . $e->getMessage());
-        $error = 'Не удалось сохранить настройки: проверьте подключение к базе данных.';
+            $position = (string)($_POST['hero_position'] ?? '');
+            if (!isset($heroPositions[$position])) {
+                $position = $defaults['hero_position'] ?? 'center center';
+            }
+            setting_set('hero_position', $position);
+
+            setting_set('contact_email', $contactEmail);
+
+            flash('success', 'Настройки сохранены.');
+            redirect('/admin/settings.php');
+        } catch (Throwable $e) {
+            error_log('admin/settings.php: ' . $e->getMessage());
+            $error = 'Не удалось сохранить настройки: проверьте подключение к базе данных.';
+        }
     }
 }
 
@@ -72,6 +82,8 @@ $heroPosition = site_setting('hero_position');
 if (!isset($heroPositions[$heroPosition])) {
     $heroPosition = 'center center';
 }
+
+$contactEmailValue = trim((string)(setting('contact_email', '') ?? ''));
 
 $heroPhoto = null;
 $heroId = (int)(setting('hero_photo_id') ?? 0);
@@ -129,11 +141,16 @@ require __DIR__ . '/_top.php';
       </select>
     </label>
 
+    <label>Почта для страницы «Контакты»
+      <input type="email" name="contact_email" maxlength="190" value="<?= e($contactEmailValue) ?>" placeholder="name@example.com">
+    </label>
+
     <button type="submit" class="btn">Сохранить</button>
   </form>
 
   <p class="hint">
     Пустые поля заменяются значениями по умолчанию.
+    Почта показывается на странице <a href="/contacts">Контакты</a>; если оставить поле пустым, страница скажет, что почта не указана.
     Фоновое фото обложки меняется на странице <a href="/admin/">Фото</a> (кнопка «На обложку»).
     <?php if ($heroPhoto): ?>
       Сейчас на обложке: «<?= e($heroPhoto['title'] !== '' ? $heroPhoto['title'] : 'Без подписи') ?>»
