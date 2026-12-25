@@ -10,7 +10,7 @@ Auth::require();
 
 $adminTitle = 'Фото';
 
-$sections = Db::fetchAll('SELECT id, title FROM sections ORDER BY sort, id');
+$sections = sections_options();
 $preselectSlug = (string)($_GET['section'] ?? '');
 $preselectId = 0;
 if ($preselectSlug !== '') {
@@ -47,7 +47,7 @@ require __DIR__ . '/_top.php';
         <label>Раздел
           <select name="section_id">
             <?php foreach ($sections as $s): ?>
-              <option value="<?= (int)$s['id'] ?>"<?= (int)$s['id'] === $preselectId ? ' selected' : '' ?>><?= e($s['title']) ?></option>
+              <option value="<?= (int)$s['id'] ?>"<?= (int)$s['id'] === $preselectId ? ' selected' : '' ?>><?= e($s['label']) ?></option>
             <?php endforeach; ?>
           </select>
         </label>
@@ -86,7 +86,7 @@ require __DIR__ . '/_top.php';
       <label id="bulkSectionWrap">Раздел
         <select name="section_id">
           <?php foreach ($sections as $s): ?>
-            <option value="<?= (int)$s['id'] ?>"><?= e($s['title']) ?></option>
+            <option value="<?= (int)$s['id'] ?>"><?= e($s['label']) ?></option>
           <?php endforeach; ?>
         </select>
       </label>

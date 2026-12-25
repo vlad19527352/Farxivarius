@@ -9,10 +9,10 @@ DirectoryIndex index.php
   # RewriteCond %{HTTPS} !=on
   # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # ЧПУ для разделов
+  # ЧПУ для разделов (в том числе подразделов вроде /travel-turkey)
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^(family|kids|travel|friends|notes|docs|about|contacts)/?$ index.php?route=$1 [L,QSA]
+  RewriteRule ^([a-z0-9-]+)/?$ index.php?route=$1 [L,QSA]
 </IfModule>
 
 <IfModule mod_expires.c>

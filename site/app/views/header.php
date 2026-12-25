@@ -4,7 +4,24 @@
 /** @var string $route */
 /** @var string $pageTitle */
 $isHome = ($route === 'home');
-$isDark = in_array($route, ['about', 'notes', 'docs'], true);
+$isDark = in_array($route, ['about', 'notes', 'docs', 'contacts'], true);
+
+// Подменю «Путешествий»: дочерние разделы из БД
+$travelId = isset($sectionBySlug['travel']) ? (int)$sectionBySlug['travel']['id'] : 0;
+$travelChildren = [];
+if ($travelId > 0) {
+    foreach (($sections ?? []) as $sec) {
+        if ((int)$sec['parent_id'] === $travelId) {
+            $travelChildren[] = $sec;
+        }
+    }
+}
+$isTravelActive = ($route === 'travel');
+foreach ($travelChildren as $child) {
+    if ((string)$child['slug'] === $route) {
+        $isTravelActive = true;
+    }
+}
 ?>
 <!doctype html>
 <html lang="ru">
@@ -27,7 +44,16 @@ $isDark = in_array($route, ['about', 'notes', 'docs'], true);
     <a href="/"<?= $isHome ? ' class="active"' : '' ?>>Главная</a>
     <a href="/family">Семья</a>
     <a href="/kids">Дети</a>
-    <a href="/travel">Путешествия</a>
+    <div class="nav-drop<?= $travelChildren ? ' has-children' : '' ?>" id="navTravel">
+      <a href="/travel" class="nav-drop-link<?= $isTravelActive ? ' active' : '' ?>" aria-haspopup="true" aria-expanded="false" aria-controls="navTravelMenu">Путешествия</a>
+      <?php if ($travelChildren): ?>
+        <div class="nav-drop-menu" id="navTravelMenu">
+          <?php foreach ($travelChildren as $child): ?>
+            <a href="/<?= e($child['slug']) ?>"<?= (string)$child['slug'] === $route ? ' class="active"' : '' ?>><?= e($child['title']) ?></a>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+    </div>
     <a href="/friends">Друзья</a>
     <a href="/notes">Записки</a>
     <a href="/about">Обо мне</a>

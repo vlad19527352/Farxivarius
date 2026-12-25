@@ -14,8 +14,8 @@ if ($path !== '/' && is_file($file)) {
     return false;
 }
 
-// ЧПУ разделов: /about -> index.php?route=about
-if (preg_match('~^/(family|kids|travel|friends|notes|docs|about|contacts)/?$~', $path, $m)) {
+// ЧПУ разделов: /about -> index.php?route=about, /travel-turkey -> route=travel-turkey
+if (preg_match('~^/([a-z0-9-]+)/?$~', $path, $m)) {
     $_GET['route'] = $m[1];
 }
 

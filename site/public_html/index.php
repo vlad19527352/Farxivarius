@@ -8,7 +8,8 @@ if (!is_file($bootstrap)) {
 require $bootstrap;
 
 $route = $_GET['route'] ?? 'home';
-$route = preg_replace('~[^a-z]~', '', (string)$route);
+$route = preg_replace('~[^a-z0-9-]~', '', (string)$route);
+$route = trim((string)$route, '-');
 if ($route === '') {
     $route = 'home';
 }
@@ -24,11 +25,6 @@ $routeTitles = [
     'contacts' => 'Контакты',
 ];
 
-if ($route !== 'home' && !isset($routeTitles[$route])) {
-    http_response_code(404);
-    $route = 'notfound';
-}
-
 $siteTitle = site_setting('site_title');
 $logo = site_setting('site_logo');
 $heroTitle = site_setting('hero_title');
@@ -38,6 +34,8 @@ $heroPhotoId = (int)(setting('hero_photo_id') ?? 0);
 
 $heroPhoto = null;
 $sections = [];
+$sectionBySlug = [];
+$topSections = [];
 $dbError = null;
 
 try {
@@ -49,7 +47,7 @@ try {
     }
 
     $sections = Db::fetchAll(
-        "SELECT s.id, s.slug, s.title,
+        "SELECT s.id, s.slug, s.title, s.parent_id,
                 (SELECT COUNT(*) FROM photos p WHERE p.section_id = s.id AND p.status = 'ready') AS cnt
          FROM sections s
          WHERE s.visible = 1
@@ -61,17 +59,42 @@ try {
             "SELECT thumb FROM photos WHERE section_id = ? AND status = 'ready' ORDER BY year DESC, id DESC LIMIT 1",
             [(int)$sec['id']]
         );
+        $sectionBySlug[(string)$sec['slug']] = $sec;
+        if ((int)$sec['parent_id'] === 0) {
+            $topSections[] = $sec;
+        }
     }
     unset($sec);
+
+    // Для карточки родительского раздела на главной: суммарное число фото
+    // и обложка из подраздела, если своих фото нет
+    foreach ($topSections as &$top) {
+        foreach ($sections as $sec) {
+            if ((int)$sec['parent_id'] === (int)$top['id']) {
+                $top['cnt'] = (int)$top['cnt'] + (int)$sec['cnt'];
+                if (empty($top['cover']['thumb']) && !empty($sec['cover']['thumb'])) {
+                    $top['cover'] = $sec['cover'];
+                }
+            }
+        }
+    }
+    unset($top);
 } catch (Throwable $e) {
     error_log('index.php: ' . $e->getMessage());
     $dbError = 'Сайт ещё не настроен: проверьте config/config.php и импортируйте sql/schema.sql и sql/seed.sql.';
+}
+
+if ($route !== 'home' && !isset($routeTitles[$route]) && !isset($sectionBySlug[$route])) {
+    http_response_code(404);
+    $route = 'notfound';
 }
 
 if ($route === 'home') {
     $pageTitle = $heroTitle . ' — ' . $siteTitle;
 } elseif ($route === 'notfound') {
     $pageTitle = 'Страница не найдена — ' . $siteTitle;
+} elseif (isset($sectionBySlug[$route])) {
+    $pageTitle = $sectionBySlug[$route]['title'] . ' — ' . $siteTitle;
 } else {
     $pageTitle = $routeTitles[$route] . ' — ' . $siteTitle;
 }
@@ -105,11 +128,11 @@ require APP_ROOT . '/app/views/header.php';
           <p>Фотографии по годам — от новых к старым.</p>
         </div>
 
-        <?php if (!$sections): ?>
+        <?php if (!$topSections): ?>
           <p class="empty">Разделы пока не созданы. Импортируйте sql/seed.sql.</p>
         <?php else: ?>
           <div class="preview-grid">
-            <?php foreach ($sections as $sec): ?>
+            <?php foreach ($topSections as $sec): ?>
               <a class="preview-card" href="/<?= e($sec['slug']) ?>">
                 <div class="preview-thumb">
                   <?php if (!empty($sec['cover']['thumb'])): ?>
@@ -137,9 +160,11 @@ require APP_ROOT . '/app/views/header.php';
   </main>
 <?php elseif ($route === 'about'): ?>
   <?php require APP_ROOT . '/app/views/about.php'; ?>
+<?php elseif ($route === 'contacts'): ?>
+  <?php require APP_ROOT . '/app/views/contacts.php'; ?>
 <?php elseif ($route === 'notes' || $route === 'docs'): ?>
   <?php require APP_ROOT . '/app/views/notes.php'; ?>
-<?php elseif (in_array($route, ['family', 'kids', 'travel', 'friends'], true)): ?>
+<?php elseif (isset($sectionBySlug[$route])): ?>
   <?php require APP_ROOT . '/app/views/section.php'; ?>
 <?php else: ?>
   <main class="stub">

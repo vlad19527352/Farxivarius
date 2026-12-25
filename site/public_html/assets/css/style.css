@@ -90,6 +90,73 @@ img {
   opacity: 1;
 }
 
+/* ---------- Подменю «Путешествия» ---------- */
+
+.nav-drop {
+  position: relative;
+}
+
+.nav-drop-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-drop.has-children .nav-drop-link::after {
+  content: '▾';
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0.7;
+  transition: transform 0.25s ease;
+}
+
+.nav-drop:hover .nav-drop-link::after,
+.nav-drop.is-open .nav-drop-link::after {
+  transform: rotate(180deg);
+}
+
+.nav-drop-menu {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  z-index: 60;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+  background: rgba(250, 250, 250, 0.97);
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+
+.nav-drop:hover .nav-drop-menu,
+.nav-drop:focus-within .nav-drop-menu,
+.nav-drop.is-open .nav-drop-menu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.nav-drop-menu a {
+  padding: 8px 20px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: var(--text);
+  opacity: 0.82;
+}
+
+.nav-drop-menu a:hover,
+.nav-drop-menu a.active {
+  opacity: 1;
+}
+
 .nav-login {
   display: inline-flex;
   align-items: center;
@@ -457,6 +524,55 @@ img {
 }
 
 .page-about .site-footer a:hover {
+  color: #fff;
+}
+
+/* ---------- Страница «Контакты» ---------- */
+
+.page-contacts {
+  background: #2b2b2b;
+  color: #e9e9e9;
+}
+
+.contacts-hero {
+  padding: 170px 0 110px;
+}
+
+.contacts-hero h1 {
+  font-weight: 300;
+  font-size: clamp(44px, 7vw, 92px);
+  line-height: 1.05;
+  color: #fff;
+}
+
+.contacts-lead {
+  margin-top: 26px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: clamp(17px, 2vw, 21px);
+}
+
+.contacts-mail {
+  display: inline-block;
+  margin-top: 14px;
+  color: #fff;
+  font-weight: 300;
+  font-size: clamp(22px, 3.4vw, 40px);
+  line-height: 1.2;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.contacts-mail:hover {
+  border-color: #fff;
+}
+
+.page-contacts .site-footer {
+  background: #2b2b2b;
+  color: rgba(255, 255, 255, 0.4);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.page-contacts .site-footer a:hover {
   color: #fff;
 }
 
@@ -971,6 +1087,24 @@ img {
   color: var(--muted);
 }
 
+.section-kicker a {
+  border-bottom: 1px solid rgba(136, 136, 136, 0.5);
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.section-kicker a:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+
+/* Карточки подразделов (например, «Путешествия» → страны) */
+.section-subs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px 24px;
+  margin-bottom: 46px;
+}
+
 .section-body {
   padding: 40px 0 110px;
 }
@@ -1290,6 +1424,10 @@ img {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .section-subs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   .photo-grid-public {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -1331,6 +1469,51 @@ img {
     opacity: 0.9;
   }
 
+  .nav-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .nav-drop-menu {
+    position: static;
+    transform: none;
+    min-width: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .nav-drop.is-open .nav-drop-menu {
+    display: flex;
+  }
+
+  .nav-drop-menu a {
+    padding: 0;
+    font-size: 15px;
+    color: inherit;
+    opacity: 0.78;
+  }
+
+  .nav-drop-menu a.active {
+    opacity: 1;
+  }
+
+  .section-subs {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px 14px;
+    margin-bottom: 32px;
+  }
+
   .hero-content {
     padding: 120px 20px 70px;
   }
@@ -1349,6 +1532,10 @@ img {
 
   .about-hero {
     padding: 130px 0 40px;
+  }
+
+  .contacts-hero {
+    padding: 130px 0 70px;
   }
 
   .about-story {

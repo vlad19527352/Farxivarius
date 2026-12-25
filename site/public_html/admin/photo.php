@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('/admin/photo.php?id=' . $id);
 }
 
-$sections = Db::fetchAll('SELECT id, title FROM sections ORDER BY sort, id');
+$sections = sections_options();
 $heroId = (int)(setting('hero_photo_id') ?? 0);
 $flashes = flash_get();
 $adminTitle = 'Фото #' . $id;
@@ -115,7 +115,7 @@ require __DIR__ . '/_top.php';
         <label>Раздел
           <select name="section_id">
             <?php foreach ($sections as $s): ?>
-              <option value="<?= (int)$s['id'] ?>"<?= (int)$s['id'] === (int)$photo['section_id'] ? ' selected' : '' ?>><?= e($s['title']) ?></option>
+              <option value="<?= (int)$s['id'] ?>"<?= (int)$s['id'] === (int)$photo['section_id'] ? ' selected' : '' ?>><?= e($s['label']) ?></option>
             <?php endforeach; ?>
           </select>
         </label>

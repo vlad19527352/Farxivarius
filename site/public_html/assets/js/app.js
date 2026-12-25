@@ -25,11 +25,40 @@
       document.body.style.overflow = open ? 'hidden' : '';
     });
 
-    nav.querySelectorAll('a').forEach(function (link) {
+    // Подменю «Путешествия»: клик по пункту открывает/закрывает список
+    var drop = nav.querySelector('.nav-drop');
+    var dropLink = drop ? drop.querySelector('.nav-drop-link') : null;
+    if (drop && dropLink) {
+      dropLink.addEventListener('click', function (event) {
+        event.preventDefault();
+        var open = drop.classList.toggle('is-open');
+        dropLink.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+
+      document.addEventListener('click', function (event) {
+        if (!drop.contains(event.target)) {
+          drop.classList.remove('is-open');
+          dropLink.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          drop.classList.remove('is-open');
+          dropLink.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    nav.querySelectorAll('a:not(.nav-drop-link)').forEach(function (link) {
       link.addEventListener('click', function () {
         nav.classList.remove('is-open');
         toggle.setAttribute('aria-expanded', 'false');
         document.body.style.overflow = '';
+        if (drop && dropLink) {
+          drop.classList.remove('is-open');
+          dropLink.setAttribute('aria-expanded', 'false');
+        }
       });
     });
   }

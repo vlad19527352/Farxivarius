@@ -68,6 +68,54 @@ function setting_set(string $key, string $value): void
 }
 
 /**
+ * Разделы архива (с parent_id). При $onlyVisible — только видимые.
+ */
+function sections_rows(bool $onlyVisible = false): array
+{
+    $sql = 'SELECT id, slug, title, parent_id, sort, visible FROM sections';
+    if ($onlyVisible) {
+        $sql .= ' WHERE visible = 1';
+    }
+    $sql .= ' ORDER BY sort, id';
+    return Db::fetchAll($sql);
+}
+
+/**
+ * Разделы для <select> в админке: родители, под ними подразделы с отступом.
+ */
+function sections_options(): array
+{
+    $rows = sections_rows();
+    $byParent = [];
+    foreach ($rows as $r) {
+        $byParent[(int)$r['parent_id']][] = $r;
+    }
+
+    $out = [];
+    $walk = static function (int $parent, int $depth) use (&$walk, &$out, $byParent): void {
+        foreach ($byParent[$parent] ?? [] as $r) {
+            $r['depth'] = $depth;
+            $r['label'] = ($depth > 0 ? '— ' : '') . $r['title'];
+            $out[] = $r;
+            $walk((int)$r['id'], $depth + 1);
+        }
+    };
+    $walk(0, 0);
+
+    // Разделы с несуществующим родителем показываем как обычные
+    $seen = array_column($out, 'id');
+    foreach ($rows as $r) {
+        if (!in_array($r['id'], $seen, true)) {
+            $r['depth'] = 0;
+            $r['label'] = $r['title'];
+            $out[] = $r;
+        }
+    }
+
+    return $out;
+}
+
+/**
  * Значения настроек сайта по умолчанию (если ключа нет в таблице settings).
  */
 function site_defaults(): array

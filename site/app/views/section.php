@@ -18,9 +18,26 @@ foreach ($sections as $sec) {
 $sectionError = null;
 $years = [];
 $photoCount = 0;
+$parent = null;
+$children = [];
 
 if ($section) {
     $photoCount = (int)$section['cnt'];
+
+    if ((int)$section['parent_id'] > 0) {
+        foreach ($sections as $sec) {
+            if ((int)$sec['id'] === (int)$section['parent_id']) {
+                $parent = $sec;
+                break;
+            }
+        }
+    }
+    foreach ($sections as $sec) {
+        if ((int)$sec['parent_id'] === (int)$section['id']) {
+            $children[] = $sec;
+        }
+    }
+
     try {
         $years = Db::fetchAll(
             "SELECT year, COUNT(*) AS cnt
@@ -37,11 +54,16 @@ if ($section) {
 }
 
 $isAdmin = Auth::check();
+$showGallery = $photoCount > 0 || $isAdmin || !$children;
 ?>
 <main class="section-page" data-section="<?= e($section ? (string)$section['slug'] : '') ?>" data-admin="<?= $isAdmin ? '1' : '0' ?>">
   <section class="section-hero">
     <div class="container">
-      <p class="section-kicker">Раздел архива</p>
+      <?php if ($parent): ?>
+        <p class="section-kicker"><a href="/<?= e((string)$parent['slug']) ?>"><?= e((string)$parent['title']) ?></a></p>
+      <?php else: ?>
+        <p class="section-kicker">Раздел архива</p>
+      <?php endif; ?>
       <h1><?= e($section ? (string)$section['title'] : ($routeTitles[$route] ?? '')) ?></h1>
       <p class="section-lead">Фотографии по годам — от новых к старым.</p>
     </div>
@@ -54,6 +76,25 @@ $isAdmin = Auth::check();
       <?php elseif ($sectionError): ?>
         <div class="notice"><?= e($sectionError) ?></div>
       <?php else: ?>
+        <?php if ($children): ?>
+          <div class="section-subs">
+            <?php foreach ($children as $child): ?>
+              <a class="preview-card" href="/<?= e((string)$child['slug']) ?>">
+                <div class="preview-thumb">
+                  <?php if (!empty($child['cover']['thumb'])): ?>
+                    <img src="/uploads/photos/thumbs/<?= e((string)$child['cover']['thumb']) ?>" alt="<?= e((string)$child['title']) ?>" loading="lazy" decoding="async" width="400" height="400">
+                  <?php endif; ?>
+                </div>
+                <div class="preview-meta">
+                  <h3><?= e((string)$child['title']) ?></h3>
+                  <span><?= (int)$child['cnt'] ?> фото</span>
+                </div>
+              </a>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+
+        <?php if ($showGallery): ?>
         <div class="section-bar">
           <div class="year-filter" role="group" aria-label="Фильтр по годам">
             <button type="button" class="year-btn is-active" data-year="0">Все <span><?= $photoCount ?></span></button>
@@ -90,6 +131,7 @@ $isAdmin = Auth::check();
         <div class="section-more">
           <button type="button" class="btn section-more-btn" id="photoMore" hidden>Показать ещё</button>
         </div>
+        <?php endif; ?>
       <?php endif; ?>
     </div>
   </section>

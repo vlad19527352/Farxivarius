@@ -5,10 +5,12 @@ CREATE TABLE IF NOT EXISTS sections (
   id        TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   slug      VARCHAR(32)  NOT NULL,
   title     VARCHAR(64)  NOT NULL,
+  parent_id TINYINT UNSIGNED NOT NULL DEFAULT 0,  -- 0 = верхний уровень
   sort      SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   visible   TINYINT(1)   NOT NULL DEFAULT 1,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_sections_slug (slug)
+  UNIQUE KEY uq_sections_slug (slug),
+  KEY idx_sections_parent (parent_id, sort, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Фотографии
@@ -85,7 +87,7 @@ CREATE TABLE IF NOT EXISTS documents (
   KEY idx_documents_year (year, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Редактируемые страницы («Обо мне», «Контакты»)
+-- Редактируемые страницы (таблица пока не используется в коде)
 CREATE TABLE IF NOT EXISTS pages (
   id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
   slug       VARCHAR(32) NOT NULL,
