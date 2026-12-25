@@ -39,6 +39,7 @@ require __DIR__ . '/Helpers.php';
 require __DIR__ . '/Db.php';
 require __DIR__ . '/Auth.php';
 require __DIR__ . '/Csrf.php';
+require __DIR__ . '/Gate.php';
 require __DIR__ . '/ImageProcessor.php';
 require __DIR__ . '/PhotoUploader.php';
 require __DIR__ . '/Documents.php';
@@ -53,3 +54,7 @@ try {
 }
 
 Auth::start();
+
+// Режим «сайт закрыт»: посетители вводят общий код доступа (см. админку → Настройки).
+// Админка (/admin/…) не блокируется — у неё свой вход.
+Gate::enforce();

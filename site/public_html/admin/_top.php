@@ -9,7 +9,7 @@ $adminSiteTitle = site_setting('site_title');
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($adminTitle ?? 'Админка') ?> — <?= e($adminSiteTitle) ?></title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/admin/admin.css?v=<?= e((string)@filemtime(PUBLIC_ROOT . '/admin/admin.css')) ?>">
 </head>
 <body class="admin">
 <header class="admin-header">

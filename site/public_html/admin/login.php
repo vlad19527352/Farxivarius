@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Вход — <?= e(site_setting('site_title')) ?></title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/admin/admin.css?v=<?= e((string)@filemtime(PUBLIC_ROOT . '/admin/admin.css')) ?>">
 </head>
 <body class="admin">
 <div class="login-wrap">

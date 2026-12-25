@@ -1,5 +1,5 @@
 -- Шаг 2: подразделы «Путешествий» (Училище, Турция, Египет, Кипр,
--- Германия, Португалия, Испания). Родитель — раздел travel.
+-- Германия, Португалия, Испания, Италия). Родитель — раздел travel.
 -- Файл можно импортировать повторно.
 
 INSERT IGNORE INTO sections (slug, title, sort, parent_id)
@@ -22,3 +22,6 @@ SELECT 'travel-portugal', 'Португалия', 160, id FROM sections WHERE sl
 
 INSERT IGNORE INTO sections (slug, title, sort, parent_id)
 SELECT 'travel-spain', 'Испания', 170, id FROM sections WHERE slug = 'travel';
+
+INSERT IGNORE INTO sections (slug, title, sort, parent_id)
+SELECT 'travel-italy', 'Италия', 180, id FROM sections WHERE slug = 'travel';

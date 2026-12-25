@@ -384,6 +384,43 @@ input[type="file"] {
   min-width: 0;
 }
 
+.gate-settings {
+  margin-top: 10px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gate-settings h2 {
+  font-weight: 400;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+
+.gate-settings .gate-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.gate-settings .gate-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  accent-color: var(--dark);
+  cursor: pointer;
+}
+
+.gate-settings .hint {
+  margin-top: 0;
+  line-height: 1.65;
+}
+
 .login-wrap {
   min-height: 100vh;
   display: flex;

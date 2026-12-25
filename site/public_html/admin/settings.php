@@ -41,8 +41,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $contactEmailValid = $contactEmail === ''
         || (mb_strlen($contactEmail) <= 190 && filter_var($contactEmail, FILTER_VALIDATE_EMAIL) !== false);
 
+    $siteClosed = !empty($_POST['site_closed']);
+    $gateCode = trim((string)($_POST['gate_code'] ?? ''));
+    $gateHashExists = (string)(setting('gate_hash') ?? '') !== '';
+
     if (!$contactEmailValid) {
         $error = 'Адрес почты выглядит некорректно — проверьте его.';
+    } elseif ($gateCode !== '' && (mb_strlen($gateCode) < 4 || mb_strlen($gateCode) > 64)) {
+        $error = 'Код доступа должен быть от 4 до 64 символов.';
+    } elseif ($siteClosed && $gateCode === '' && !$gateHashExists) {
+        $error = 'Чтобы закрыть сайт, задайте код доступа.';
     } else {
         try {
             foreach ($fields as $key => $maxLen) {
@@ -64,6 +72,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             setting_set('contact_email', $contactEmail);
 
+            // Доступ к сайту: закрытие и общий код. Храним только хеш кода.
+            if ($gateCode !== '') {
+                setting_set('gate_hash', password_hash($gateCode, PASSWORD_DEFAULT));
+            }
+            setting_set('site_closed', $siteClosed ? '1' : '0');
+
             flash('success', 'Настройки сохранены.');
             redirect('/admin/settings.php');
         } catch (Throwable $e) {
@@ -84,6 +98,9 @@ if (!isset($heroPositions[$heroPosition])) {
 }
 
 $contactEmailValue = trim((string)(setting('contact_email', '') ?? ''));
+
+$siteClosed = (string)(setting('site_closed') ?? '0') === '1';
+$hasGateCode = (string)(setting('gate_hash') ?? '') !== '';
 
 $heroPhoto = null;
 $heroId = (int)(setting('hero_photo_id') ?? 0);
@@ -144,6 +161,36 @@ require __DIR__ . '/_top.php';
     <label>Почта для страницы «Контакты»
       <input type="email" name="contact_email" maxlength="190" value="<?= e($contactEmailValue) ?>" placeholder="name@example.com">
     </label>
+
+    <div class="gate-settings">
+      <h2>Доступ к сайту</h2>
+
+      <label class="gate-check">
+        <input type="checkbox" name="site_closed" value="1"<?= $siteClosed ? ' checked' : '' ?>>
+        <span>Закрыть сайт для посетителей (вход только по коду)</span>
+      </label>
+
+      <label>Код доступа (новый)
+        <input type="text" name="gate_code" maxlength="64" value="" autocomplete="off" spellcheck="false" placeholder="минимум 4 символа">
+      </label>
+
+      <p class="hint">
+        <?php if ($siteClosed): ?>
+          <strong>Сейчас сайт закрыт.</strong> Посетители видят страницу ввода кода, пока не введут верный код.
+        <?php else: ?>
+          Сейчас сайт открыт для всех.
+        <?php endif; ?>
+        <?php if ($hasGateCode): ?>
+          Код доступа задан; чтобы сменить его, введите новый. Пустое поле оставит прежний код.
+        <?php else: ?>
+          Код доступа ещё не задан — без него закрыть сайт нельзя.
+        <?php endif; ?>
+        Код хранится в базе только в виде хеша, поэтому посмотрите его перед сохранением: восстановить прежний код нельзя, можно только задать новый.
+        Сообщайте код посетителям сами — по почте, в мессенджере или голосом.
+        Админка при закрытом сайте продолжает работать по вашему логину и паролю.
+        Прямые ссылки на файлы в <code>/uploads/</code> (превью и средние версии фото) закрытие не блокирует.
+      </p>
+    </div>
 
     <button type="submit" class="btn">Сохранить</button>
   </form>
